@@ -5,9 +5,9 @@
 >
 > **Do not enter confidential, sensitive, or identifiable information.** Do not input patient names, dates of birth, PESEL/medical record numbers, hospital IDs, or any protected/confidential data into this tool. Use only hypothetical or fully de-identified research test values (you can't do this anyway because there are no boxes for this, but still - remain vigilant).
 
-# 0–15 Bedside ATTR Amyloidosis Triage Score (Research Prototype)
+# 0–15 Bedside ATTR Amyloidosis Screening Score (Research Prototype)
 
-An interactive single-page web prototype implementing a **0–15 integer bedside triage score** for transthyretin amyloid cardiomyopathy (ATTR-CM) research exploration, developed in connection with work at the Medical University of Gdańsk (*Gdański Uniwersytet Medyczny*).
+An interactive single-page web prototype implementing a **0–15 integer bedside screening score** for transthyretin amyloid cardiomyopathy (ATTR-CM) research exploration, developed in connection with work at the Medical University of Gdańsk (*Gdański Uniwersytet Medyczny*).
 
 ---
 
@@ -23,7 +23,7 @@ An interactive single-page web prototype implementing a **0–15 integer bedside
    * **Reduced RA reservoir strain (RA-PALS < 15%):** `+2` points
    * **Interventricular septal thickness (IVS) ≥ 14 mm:** `+2` points
    * **Low QRS voltage:** `+1` point
-3. **Review Score Zones & Triage Guidance:**
+3. **Review Score Zones & Screening Guidance:**
    * **0–6 points:** Low-suspicion / rule-out zone in the reference cohort.
    * **7 points:** Borderline / watchful zone where clinical context and borderline/imputed inputs warrant care.
    * **≥ 8 points:** Higher-suspicion zone (Youden's *J* optimal cutoff) associated with referral toward nuclear medicine bone scintigraphy ($^{99\text{m}}\text{Tc}$-DPD/PYP/HMDP) alongside monoclonal protein evaluation in research workflows.
