@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATTR Amyloidosis Bedside Triage Score (0–15 Scale) — Research Prototype</title>
+  <title>ATTR Amyloidosis Bedside Screening Score (0–15 Scale) — Research Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,10 +46,10 @@
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
         <div class="flex-1 min-w-0">
           <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold uppercase tracking-wider mb-2">
-            Cardiology Triage Model • Derivation Cohort N = 156 (ROC-AUC 0.943)
+            Cardiology Screening Model • Derivation Cohort N = 156 (ROC-AUC 0.943)
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            ATTR Amyloidosis Bedside Triage Score (0–15 Scale)
+            ATTR Amyloidosis Bedside Screening Score (0–15 Scale)
           </h1>
           <p class="mt-1.5 text-sm sm:text-base text-slate-300 max-w-3xl">
             Research Prototype — For Educational &amp; Academic Demonstration Only. Not for Clinical Use (Pending External Validation).
@@ -121,7 +121,7 @@
       </button>
     </div>
 
-    <!-- TWO-COLUMN CALCULATOR + DYNAMIC TRIAGE DASHBOARD -->
+    <!-- TWO-COLUMN CALCULATOR + DYNAMIC SCREENING DASHBOARD -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
       <!-- LEFT COLUMN: 8-PARAMETER BEDSIDE INPUTS (7 COLS) -->
@@ -316,13 +316,13 @@
               <div class="flex justify-between items-center">
                 <span class="text-emerald-700">0–6 Low</span>
                 <span class="text-amber-700">7 Borderline</span>
-                <span class="text-orange-700">8–9 Triage (≥8)</span>
+                <span class="text-orange-700">8–9 Further Diagnostics (≥8)</span>
                 <span class="text-rose-700">≥10 Rule-In</span>
               </div>
             </div>
           </div>
 
-          <!-- DYNAMIC TRIAGE RECOMMENDATION PANEL -->
+          <!-- DYNAMIC SCREENING RECOMMENDATION PANEL -->
           <div id="guidance-box" class="mt-5 rounded-xl border-l-4 border-emerald-600 bg-emerald-50/70 p-4 transition-colors duration-200">
             <h3 id="guidance-title" class="text-sm sm:text-base font-bold text-emerald-950">
               Low Suspicion of ATTR (0–6 Points)
@@ -419,7 +419,7 @@
               <th class="py-3 px-4 font-semibold">PPV (19.2% Prev.)</th>
               <th class="py-3 px-4 font-semibold">NPV</th>
               <th class="py-3 px-4 font-semibold">Youden's J</th>
-              <th class="py-3 px-4 font-semibold">Research Triage Role</th>
+              <th class="py-3 px-4 font-semibold">Research Screening Role</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
@@ -536,7 +536,7 @@
             <span id="readme-source-badge" class="text-[11px] text-teal-300 font-medium truncate">Documentation &amp; Guide</span>
           </div>
           <h2 id="readme-drawer-title" class="text-base sm:text-lg font-extrabold tracking-tight mt-1 truncate">
-            0–15 Bedside ATTR Amyloidosis Triage Score
+            0–15 Bedside ATTR Amyloidosis Screening Score
           </h2>
         </div>
         <button
@@ -572,7 +572,7 @@
         <!-- Overview -->
         <div>
           <p class="text-slate-600">
-            An interactive single-page web prototype implementing a <strong>0–15 integer bedside triage score</strong> for transthyretin amyloid cardiomyopathy (ATTR-CM) research exploration, developed in connection with work at the Medical University of Gdańsk (<em>Gdański Uniwersytet Medyczny</em>).
+            An interactive single-page web prototype implementing a <strong>0–15 integer bedside screening score</strong> for transthyretin amyloid cardiomyopathy (ATTR-CM) research exploration, developed in connection with work at the Medical University of Gdańsk (<em>Gdański Uniwersytet Medyczny</em>).
           </p>
         </div>
 
@@ -597,7 +597,7 @@
               </ul>
             </li>
             <li>
-              <strong>Review Score Zones &amp; Triage Guidance:</strong>
+              <strong>Review Score Zones &amp; Screening Guidance:</strong>
               <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
                 <li><strong class="text-emerald-800">0–6 points:</strong> Low-suspicion / rule-out zone in the reference cohort.</li>
                 <li><strong class="text-amber-800">7 points:</strong> Borderline / watchful zone where clinical context and borderline/imputed inputs warrant care.</li>
@@ -784,7 +784,7 @@
         pill.textContent = '7: Borderline Zone';
         box.className = 'mt-5 rounded-xl border-l-4 border-amber-500 bg-amber-50/90 p-4 transition-colors duration-200';
         title.className = 'text-sm sm:text-base font-bold text-amber-950';
-        title.textContent = 'Borderline / Watchful Triage (7 Points)';
+        title.textContent = 'Borderline / Watchful Observation (7 Points)';
         body.className = 'text-xs sm:text-sm text-amber-950/90 mt-1.5 leading-relaxed';
         body.innerHTML = 'Just 1 point below the primary ≥ 8 threshold. Cohort NPV for scores &lt; 8 is <strong>97.2%</strong> (95% CI: 92.0%–99.4%). Re-evaluate carefully if strong clinical red flags persist or if missing echo/ECG parameters were unavailable.';
         metrics.className = 'mt-3 pt-3 border-t border-amber-200/90 grid grid-cols-2 gap-2 text-xs text-amber-950';
@@ -898,7 +898,7 @@
       if (total <= 6) {
         tierText = '0–6 Points: Low Suspicion (Cohort NPV <7: 100.0%; <8: 97.2%)';
       } else if (total === 7) {
-        tierText = '7 Points: Borderline / Watchful Triage (Cohort NPV <8: 97.2%)';
+        tierText = '7 Points: Borderline / Watchful Observation (Cohort NPV <8: 97.2%)';
       } else if (total <= 9) {
         tierText = '8–9 Points: Higher Suspicion (Primary Cutoff >=8; Sens 90.0%, Spec 82.5%, PPV 55.1%, NPV 97.2%) — Refer for NM Bone Scintigraphy + Monoclonal Protein Screen';
       } else {
@@ -906,7 +906,7 @@
       }
 
       const summary = [
-        'ATTR Amyloidosis Bedside Triage Score (0–15 Scale) [RESEARCH PROTOTYPE — NOT FOR CLINICAL USE]',
+        'ATTR Amyloidosis Bedside Screening Score (0–15 Scale) [RESEARCH PROTOTYPE — NOT FOR CLINICAL USE]',
         `Total Score: ${total} / 15 points`,
         `Risk Tier: ${tierText}`,
         'Contributing Criteria:',
