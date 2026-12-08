@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATTR Amyloidosis Bedside Triage Score (0–15 Scale) — Research Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#071526',
+              900: '#0f294a',
+              800: '#163a66',
+              700: '#1e4d85',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP RESEARCH DISCLAIMER BAR -->
+  <div class="bg-amber-950 text-amber-100 border-b border-amber-800 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold tracking-wide">
+    <span class="inline-flex items-center gap-2 justify-center flex-wrap">
+      <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+      </svg>
+      <span>RESEARCH PROTOTYPE — NOT FOR CLINICAL USE (PENDING EXTERNAL VALIDATION)</span>
+    </span>
+  </div>
+
+  <!-- MAIN HEADER -->
+  <header class="bg-navy-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+        <div class="flex-1 min-w-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold uppercase tracking-wider mb-2">
+            Cardiology Triage Model • Derivation Cohort N = 156 (ROC-AUC 0.943)
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            ATTR Amyloidosis Bedside Triage Score (0–15 Scale)
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-base text-slate-300 max-w-3xl">
+            Research Prototype — For Educational &amp; Academic Demonstration Only. Not for Clinical Use (Pending External Validation).
+          </p>
+
+          <!-- QUICK PRESET & RESET CONTROLS -->
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button type="button" onclick="applyPreset('low')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs font-medium text-white border border-white/15 transition">
+              Example Low-Risk (4 pts)
+            </button>
+            <button type="button" onclick="applyPreset('borderline')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs font-medium text-white border border-white/15 transition">
+              Example Borderline (7 pts)
+            </button>
+            <button type="button" onclick="applyPreset('high')" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs font-medium text-white border border-white/15 transition">
+              Example High-Suspicion (11 pts)
+            </button>
+            <button type="button" onclick="resetAll()" class="px-3 py-2 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold text-white shadow-sm transition">
+              Reset All
+            </button>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT UNIVERSITY LOGO (GDAŃSKI UNIWERSYTET MEDYCZNY) -->
+        <div class="flex items-center justify-start lg:justify-end shrink-0 pt-1">
+          <img
+            src="PL_chromatyczny_negatyw_RGB.png"
+            alt="Gdański Uniwersytet Medyczny"
+            class="h-14 sm:h-16 lg:h-20 w-auto object-contain mix-blend-screen select-none"
+            onerror="this.style.display='none'; document.getElementById('gumed-svg-fallback').classList.remove('hidden');"
+          />
+          <!-- Vector fallback in case local PNG is not in the same directory -->
+          <div id="gumed-svg-fallback" class="hidden inline-flex items-center gap-3 select-none" aria-label="Gdański Uniwersytet Medyczny">
+            <svg class="h-14 sm:h-16 w-auto text-white shrink-0" viewBox="0 0 64 112" fill="currentColor" aria-hidden="true">
+              <!-- Serpent & Crown -->
+              <path d="M32 6c-7.5 0-13 5.2-13 12.2 0 4.8 2.8 8.6 6.8 10.6l2.4-4.2c-2.6-1.3-4.2-3.6-4.2-6.4 0-4.2 3.4-7.2 8-7.2s8 3 8 7.2c0 2.3-1.1 4.2-2.9 5.5l-2.3-1.8-1.8 6.8 6.8-1.5-1.7-1.6c2.9-2.2 4.9-5.5 4.9-9.4C45 11.2 39.5 6 32 6z"/>
+              <path d="M12 22l4.5 14h31L52 22l-9.5 7.5L32 19l-10.5 10.5L12 22z"/>
+              <!-- Staff & Two Crosses -->
+              <rect x="29.5" y="34" width="5" height="66" rx="2"/>
+              <path d="M20 44h24v6H20zM29 38h6v18h-6z"/>
+              <path d="M20 66h24v6H20zM29 60h6v18h-6z"/>
+              <path d="M32 98c-3.5 4-4 8.5-1.5 12 1-3.5 3.5-6.5 4.5-10.5L32 98z"/>
+            </svg>
+            <div class="text-left font-semibold tracking-[0.14em] leading-snug text-white text-xs sm:text-sm uppercase">
+              <div>Gdański</div>
+              <div>Uniwersytet</div>
+              <div>Medyczny</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- TWO-COLUMN CALCULATOR + DYNAMIC TRIAGE DASHBOARD -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: 8-PARAMETER BEDSIDE INPUTS (7 COLS) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-navy-900">1. Bedside Clinical, ECG &amp; Echo Parameters</h2>
+            <p class="text-xs text-slate-500">Toggle criteria directly or enter exact numeric measurements to auto-evaluate cutoffs.</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-600 bg-slate-200/70 px-2.5 py-1 rounded-md self-start sm:self-auto">
+            8 Active Features • Max 15 pts
+          </span>
+        </div>
+
+        <div class="divide-y divide-slate-100" id="parameter-list">
+
+          <!-- 1. AGE >= 70 (+3 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_age" type="checkbox" onchange="onToggleChange('age')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_age" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Age ≥ 70 years
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Age at presentation (strongest demographic predictor; Std OR 3.74)</p>
+                <div class="mt-2 flex items-center gap-2">
+                  <label for="num_age" class="text-xs font-medium text-slate-600">Optional exact age:</label>
+                  <input id="num_age" type="number" min="18" max="115" step="1" placeholder="e.g. 76" oninput="onNumericChange('age')" class="w-24 px-2.5 py-1 text-xs rounded-lg border border-slate-300 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 outline-none" />
+                  <span class="text-xs text-slate-400">years</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end sm:justify-center shrink-0">
+              <span id="badge_age" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 transition">
+                +3 pts
+              </span>
+            </div>
+          </div>
+
+          <!-- 2. MALE SEX (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_sex" type="checkbox" onchange="onToggleChange('sex')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_sex" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Male sex
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Biological male sex (wild-type ATTR predominance)</p>
+              </div>
+            </div>
+            <span id="badge_sex" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition">
+              +2 pts
+            </span>
+          </div>
+
+          <!-- 3. CARPAL TUNNEL SYNDROME (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_cts" type="checkbox" onchange="onToggleChange('cts')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_cts" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  History of carpal tunnel syndrome
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Documented carpal tunnel diagnosis or prior surgical decompression</p>
+              </div>
+            </div>
+            <span id="badge_cts" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition">
+              +2 pts
+            </span>
+          </div>
+
+          <!-- 4. APICAL SPARING STRAIN (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_apical" type="checkbox" onchange="onToggleChange('apical')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_apical" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Apical sparing strain pattern (TTE)
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Relative apical longitudinal strain sparing ("cherry-on-top" bull's-eye)</p>
+              </div>
+            </div>
+            <span id="badge_apical" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition">
+              +2 pts
+            </span>
+          </div>
+
+          <!-- 5. IAS THICKENING (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_ias" type="checkbox" onchange="onToggleChange('ias')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_ias" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Interatrial septal (IAS) thickening
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Echocardiographic thickening of the interatrial septum</p>
+              </div>
+            </div>
+            <span id="badge_ias" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition">
+              +2 pts
+            </span>
+          </div>
+
+          <!-- 6. REDUCED RA RESERVOIR STRAIN (RA-PALS < 15.0%) (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_rapals" type="checkbox" onchange="onToggleChange('rapals')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_rapals" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Reduced RA reservoir strain (RA-PALS &lt; 15.0%)
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Right atrial peak atrial longitudinal strain below 15.0%</p>
+                <div class="mt-2 flex items-center gap-2">
+                  <label for="num_rapals" class="text-xs font-medium text-slate-600">Optional RA-PALS:</label>
+                  <input id="num_rapals" type="number" min="0" max="60" step="0.1" placeholder="e.g. 11.5" oninput="onNumericChange('rapals')" class="w-24 px-2.5 py-1 text-xs rounded-lg border border-slate-300 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 outline-none" />
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end sm:justify-center shrink-0">
+              <span id="badge_rapals" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 transition">
+                +2 pts
+              </span>
+            </div>
+          </div>
+
+          <!-- 7. IVS THICKNESS >= 14.0 mm (+2 pts) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_ivs" type="checkbox" onchange="onToggleChange('ivs')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_ivs" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Interventricular septal thickness (IVS) ≥ 14.0 mm
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">End-diastolic interventricular septum measurement ≥ 14.0 mm</p>
+                <div class="mt-2 flex items-center gap-2">
+                  <label for="num_ivs" class="text-xs font-medium text-slate-600">Optional IVS:</label>
+                  <input id="num_ivs" type="number" min="4" max="35" step="0.1" placeholder="e.g. 16.0" oninput="onNumericChange('ivs')" class="w-24 px-2.5 py-1 text-xs rounded-lg border border-slate-300 focus:border-navy-800 focus:ring-1 focus:ring-navy-800 outline-none" />
+                  <span class="text-xs text-slate-400">mm</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end sm:justify-center shrink-0">
+              <span id="badge_ivs" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 transition">
+                +2 pts
+              </span>
+            </div>
+          </div>
+
+          <!-- 8. LOW QRS VOLTAGE (+1 pt) -->
+          <div class="p-4 sm:px-5 hover:bg-slate-50/70 transition flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <input id="chk_qrs" type="checkbox" onchange="onToggleChange('qrs')" class="mt-1 h-5 w-5 rounded border-slate-300 text-navy-900 focus:ring-navy-800 cursor-pointer" />
+              <div>
+                <label for="chk_qrs" class="font-semibold text-slate-900 text-sm sm:text-base cursor-pointer block">
+                  Low QRS voltage on 12-lead ECG
+                </label>
+                <p class="text-xs text-slate-500 mt-0.5">Supportive ECG clue (limb leads &lt; 5 mm or precordial &lt; 10 mm)</p>
+              </div>
+            </div>
+            <span id="badge_qrs" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition">
+              +1 pt
+            </span>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: REAL-TIME SCORE GAUGE & DYNAMIC GUIDANCE (5 COLS) -->
+      <aside class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+
+        <!-- SCORE GAUGE CARD -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Calculated Bedside Score</span>
+            <span id="tier-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              0–6: Low Suspicion
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-2 my-2">
+            <span id="score-display" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-navy-900">0</span>
+            <span class="text-xl font-semibold text-slate-400">/ 15 points</span>
+          </div>
+
+          <!-- SEGMENTED 0-15 PROGRESS BAR -->
+          <div class="mt-4">
+            <div class="h-3.5 w-full bg-slate-100 rounded-full overflow-hidden flex border border-slate-200 relative">
+              <div id="score-bar" class="h-full bg-emerald-600 transition-all duration-300 rounded-l-full" style="width: 0%;"></div>
+            </div>
+            <!-- ZONE MARKERS -->
+            <div class="grid grid-cols-15 text-[10px] font-semibold text-slate-500 mt-2 gap-1">
+              <div class="flex justify-between items-center">
+                <span class="text-emerald-700">0–6 Low</span>
+                <span class="text-amber-700">7 Borderline</span>
+                <span class="text-orange-700">8–9 Triage (≥8)</span>
+                <span class="text-rose-700">≥10 Rule-In</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DYNAMIC TRIAGE RECOMMENDATION PANEL -->
+          <div id="guidance-box" class="mt-5 rounded-xl border-l-4 border-emerald-600 bg-emerald-50/70 p-4 transition-colors duration-200">
+            <h3 id="guidance-title" class="text-sm sm:text-base font-bold text-emerald-950">
+              Low Suspicion of ATTR (0–6 Points)
+            </h3>
+            <p id="guidance-body" class="text-xs sm:text-sm text-emerald-900/90 mt-1.5 leading-relaxed">
+              Cohort NPV at &lt; 7 points is <strong>100.0%</strong> (98.7% at ≥ 7 cutoff; 97.2% overall for &lt; 8). Standard non-amyloid HF/LVH workup is suggested in this research framework unless strong clinical red flags persist.
+            </p>
+            <div id="guidance-metrics" class="mt-3 pt-3 border-t border-emerald-200/80 grid grid-cols-2 gap-2 text-xs">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- COPY DE-IDENTIFIED SUMMARY BUTTON -->
+          <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+            <button type="button" onclick="copySummary()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              Copy De-Identified Score Summary
+            </button>
+          </div>
+          <div id="copy-toast" class="hidden mt-2.5 text-center text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-lg py-1.5 px-3">
+            De-identified research summary copied to clipboard.
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CLINIC PREVALENCE & PPV/NPV SIMULATOR -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-navy-900">2. Clinic Prevalence &amp; Predictive Value Simulator</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Simulates expected PPV &amp; NPV at the <strong>≥ 8 cutoff</strong> (Sens 90.0%, Spec 82.5%) via Bayes' theorem.
+              </p>
+            </div>
+          </div>
+
+          <!-- PREVALENCE SLIDER -->
+          <div class="mt-4">
+            <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+              <span class="text-slate-600">Baseline Clinic ATTR Prevalence:</span>
+              <span id="prev-value" class="text-sm font-extrabold text-navy-900 bg-slate-100 px-2.5 py-0.5 rounded-md">19.2%</span>
+            </div>
+            <input id="prev-slider" type="range" min="2" max="50" step="0.2" value="19.2" oninput="updatePrevalenceSim()" class="w-full accent-navy-900 cursor-pointer" />
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <button type="button" onclick="setPrevalence(7.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                General HF (~7%)
+              </button>
+              <button type="button" onclick="setPrevalence(19.2)" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-navy-900/10 hover:bg-navy-900/15 text-navy-900 border border-navy-900/20 transition">
+                Study Cohort (19.2%)
+              </button>
+              <button type="button" onclick="setPrevalence(35.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                Specialty Referral (~35%)
+              </button>
+            </div>
+          </div>
+
+          <!-- SIMULATED PPV / NPV OUTPUT BOXES -->
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Expected PPV (Score ≥ 8)</div>
+              <div id="sim-ppv" class="text-2xl font-extrabold text-navy-900 mt-0.5">55.1%</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Prob. of ATTR if score ≥ 8</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Expected NPV (Score &lt; 8)</div>
+              <div id="sim-npv" class="text-2xl font-extrabold text-teal-700 mt-0.5">97.2%</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Prob. of no ATTR if &lt; 8</div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- REFERENCE DIAGNOSTIC PERFORMANCE TABLE -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-navy-900">3. Derivation Cohort Threshold Performance Reference (N = 156; 30 ATTR / 126 Non-ATTR)</h2>
+          <p class="text-xs text-slate-500">
+            Overall ROC-AUC: 0.943 (95% Bootstrap CI: 0.895–0.978; 50-split repeated CV AUC: 0.944; 500-resample optimism-corrected AUC: 0.944).
+          </p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-navy-900 text-white">
+              <th class="py-3 px-4 font-semibold">Score Cutoff</th>
+              <th class="py-3 px-4 font-semibold">Sensitivity</th>
+              <th class="py-3 px-4 font-semibold">Specificity</th>
+              <th class="py-3 px-4 font-semibold">PPV (19.2% Prev.)</th>
+              <th class="py-3 px-4 font-semibold">NPV</th>
+              <th class="py-3 px-4 font-semibold">Youden's J</th>
+              <th class="py-3 px-4 font-semibold">Research Triage Role</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-bold text-slate-900">≥ 6 pts</td>
+              <td class="py-3 px-4">100.0% (30/30)</td>
+              <td class="py-3 px-4">57.1% (72/126)</td>
+              <td class="py-3 px-4">35.7% (30/84)</td>
+              <td class="py-3 px-4 font-semibold text-teal-700">100.0% (72/72)</td>
+              <td class="py-3 px-4">0.571</td>
+              <td class="py-3 px-4 text-slate-600">Maximum rule-out (0–5/6 misses 0 ATTR cases in cohort)</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-bold text-slate-900">≥ 7 pts</td>
+              <td class="py-3 px-4">96.7% (29/30)</td>
+              <td class="py-3 px-4">61.9% (78/126)</td>
+              <td class="py-3 px-4">37.7% (29/77)</td>
+              <td class="py-3 px-4 font-semibold text-teal-700">98.7% (78/79)</td>
+              <td class="py-3 px-4">0.586</td>
+              <td class="py-3 px-4 text-slate-600">High-sensitivity screening / borderline boundary</td>
+            </tr>
+            <tr class="bg-amber-50/80 hover:bg-amber-50 font-medium">
+              <td class="py-3 px-4 font-extrabold text-navy-900">
+                ≥ 8 pts
+                <span class="ml-1.5 inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900 uppercase">Primary</span>
+              </td>
+              <td class="py-3 px-4">
+                <strong>90.0%</strong> (27/30)
+                <span class="block text-[11px] text-slate-500">95% CI: 73.5%–97.9%</span>
+              </td>
+              <td class="py-3 px-4">
+                <strong>82.5%</strong> (104/126)
+                <span class="block text-[11px] text-slate-500">95% CI: 74.8%–88.7%</span>
+              </td>
+              <td class="py-3 px-4">
+                <strong>55.1%</strong> (27/49)
+                <span class="block text-[11px] text-slate-500">95% CI: 40.2%–69.3%</span>
+              </td>
+              <td class="py-3 px-4">
+                <strong class="text-teal-800">97.2%</strong> (104/107)
+                <span class="block text-[11px] text-slate-500">95% CI: 92.0%–99.4%</span>
+              </td>
+              <td class="py-3 px-4">
+                <strong>0.725</strong>
+                <span class="block text-[11px] text-slate-500">95% CI: 0.584–0.841</span>
+              </td>
+              <td class="py-3 px-4 text-slate-800">Optimal balanced cutoff (highest Youden's J) → NM scintigraphy</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-bold text-slate-900">≥ 9 pts</td>
+              <td class="py-3 px-4">86.7% (26/30)</td>
+              <td class="py-3 px-4">85.7% (108/126)</td>
+              <td class="py-3 px-4">59.1% (26/44)</td>
+              <td class="py-3 px-4">96.4% (108/112)</td>
+              <td class="py-3 px-4">0.724</td>
+              <td class="py-3 px-4 text-slate-600">Slightly tighter balance with higher specificity</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-bold text-slate-900">≥ 10 pts</td>
+              <td class="py-3 px-4">73.3% (22/30)</td>
+              <td class="py-3 px-4 font-semibold text-rose-800">97.6% (123/126)</td>
+              <td class="py-3 px-4 font-semibold text-rose-800">88.0% (22/25)</td>
+              <td class="py-3 px-4">93.9% (123/131)</td>
+              <td class="py-3 px-4">0.710</td>
+              <td class="py-3 px-4 text-slate-600">High-specificity rule-in / expedited confirmation tier</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM RESEARCH DISCLAIMER FOOTER -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2 text-amber-300 font-semibold">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <span>Research Prototype — Not for Clinical Use (Pending External Validation)</span>
+      </div>
+      <p class="text-slate-400 text-center sm:text-right">
+        Client-side computation only • No patient identifiers stored or transmitted • Derived from N = 156 cardiology cohort.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Parameter definitions with locked integer weights
+    const PARAMS = [
+      { id: 'age', label: 'Age ≥ 70 years', pts: 3 },
+      { id: 'sex', label: 'Male sex', pts: 2 },
+      { id: 'cts', label: 'Carpal tunnel syndrome', pts: 2 },
+      { id: 'apical', label: 'Apical sparing strain (TTE)', pts: 2 },
+      { id: 'ias', label: 'IAS thickening (TTE)', pts: 2 },
+      { id: 'rapals', label: 'RA-PALS < 15.0%', pts: 2 },
+      { id: 'ivs', label: 'IVS ≥ 14.0 mm', pts: 2 },
+      { id: 'qrs', label: 'Low QRS voltage (ECG)', pts: 1 }
+    ];
+
+    function onNumericChange(paramId) {
+      if (paramId === 'age') {
+        const val = parseFloat(document.getElementById('num_age').value);
+        if (!isNaN(val)) {
+          document.getElementById('chk_age').checked = val >= 70;
+        }
+      } else if (paramId === 'rapals') {
+        const val = parseFloat(document.getElementById('num_rapals').value);
+        if (!isNaN(val)) {
+          document.getElementById('chk_rapals').checked = val < 15.0;
+        }
+      } else if (paramId === 'ivs') {
+        const val = parseFloat(document.getElementById('num_ivs').value);
+        if (!isNaN(val)) {
+          document.getElementById('chk_ivs').checked = val >= 14.0;
+        }
+      }
+      recalculate();
+    }
+
+    function onToggleChange(paramId) {
+      // Clear raw numeric field if user manually overrides checkbox in conflicting direction
+      if (paramId === 'age') {
+        const val = parseFloat(document.getElementById('num_age').value);
+        const chk = document.getElementById('chk_age').checked;
+        if (!isNaN(val) && (val >= 70) !== chk) {
+          document.getElementById('num_age').value = '';
+        }
+      } else if (paramId === 'rapals') {
+        const val = parseFloat(document.getElementById('num_rapals').value);
+        const chk = document.getElementById('chk_rapals').checked;
+        if (!isNaN(val) && (val < 15.0) !== chk) {
+          document.getElementById('num_rapals').value = '';
+        }
+      } else if (paramId === 'ivs') {
+        const val = parseFloat(document.getElementById('num_ivs').value);
+        const chk = document.getElementById('chk_ivs').checked;
+        if (!isNaN(val) && (val >= 14.0) !== chk) {
+          document.getElementById('num_ivs').value = '';
+        }
+      }
+      recalculate();
+    }
+
+    function recalculate() {
+      let total = 0;
+
+      PARAMS.forEach(p => {
+        const checked = document.getElementById('chk_' + p.id).checked;
+        const badge = document.getElementById('badge_' + p.id);
+        if (checked) {
+          total += p.pts;
+          badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-navy-900 text-white border border-navy-900 shrink-0 transition';
+        } else {
+          badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 shrink-0 transition';
+        }
+      });
+
+      document.getElementById('score-display').textContent = total;
+      const pct = Math.min(100, Math.round((total / 15) * 100));
+      const bar = document.getElementById('score-bar');
+      bar.style.width = pct + '%';
+
+      const pill = document.getElementById('tier-pill');
+      const box = document.getElementById('guidance-box');
+      const title = document.getElementById('guidance-title');
+      const body = document.getElementById('guidance-body');
+      const metrics = document.getElementById('guidance-metrics');
+
+      if (total <= 6) {
+        bar.className = 'h-full bg-emerald-600 transition-all duration-300';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        pill.textContent = '0–6: Low Suspicion';
+        box.className = 'mt-5 rounded-xl border-l-4 border-emerald-600 bg-emerald-50/80 p-4 transition-colors duration-200';
+        title.className = 'text-sm sm:text-base font-bold text-emerald-950';
+        title.textContent = 'Low Suspicion of ATTR (0–6 Points — Rule-Out Zone)';
+        body.className = 'text-xs sm:text-sm text-emerald-900/90 mt-1.5 leading-relaxed';
+        body.innerHTML = 'Cohort NPV for scores &lt; 7 is <strong>100.0%</strong> (98.7% at ≥ 7 cutoff; 97.2% overall for &lt; 8). Standard non-amyloid HF/LVH evaluation is suggested in this research framework unless strong clinical red flags persist.';
+        metrics.className = 'mt-3 pt-3 border-t border-emerald-200/80 grid grid-cols-2 gap-2 text-xs text-emerald-950';
+        metrics.innerHTML = `
+          <div><span class="text-emerald-700 font-medium">NPV (&lt; 7 pts):</span> <strong>100.0% (72/72)</strong></div>
+          <div><span class="text-emerald-700 font-medium">NPV (&lt; 8 pts):</span> <strong>97.2% (104/107)</strong></div>
+        `;
+      } else if (total === 7) {
+        bar.className = 'h-full bg-amber-500 transition-all duration-300';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+        pill.textContent = '7: Borderline Zone';
+        box.className = 'mt-5 rounded-xl border-l-4 border-amber-500 bg-amber-50/90 p-4 transition-colors duration-200';
+        title.className = 'text-sm sm:text-base font-bold text-amber-950';
+        title.textContent = 'Borderline / Watchful Triage (7 Points)';
+        body.className = 'text-xs sm:text-sm text-amber-950/90 mt-1.5 leading-relaxed';
+        body.innerHTML = 'Just 1 point below the primary ≥ 8 threshold. Cohort NPV for scores &lt; 8 is <strong>97.2%</strong> (95% CI: 92.0%–99.4%). Re-evaluate carefully if strong clinical red flags persist or if missing echo/ECG parameters were unavailable.';
+        metrics.className = 'mt-3 pt-3 border-t border-amber-200/90 grid grid-cols-2 gap-2 text-xs text-amber-950';
+        metrics.innerHTML = `
+          <div><span class="text-amber-800 font-medium">NPV (&lt; 8 pts):</span> <strong>97.2% (104/107)</strong></div>
+          <div><span class="text-amber-800 font-medium">Sensitivity (≥ 7):</span> <strong>96.7% (29/30)</strong></div>
+        `;
+      } else if (total <= 9) {
+        bar.className = 'h-full bg-orange-600 transition-all duration-300';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-900';
+        pill.textContent = '≥ 8: Higher Suspicion';
+        box.className = 'mt-5 rounded-xl border-l-4 border-orange-600 bg-orange-50/90 p-4 transition-colors duration-200';
+        title.className = 'text-sm sm:text-base font-bold text-orange-950';
+        title.textContent = 'Higher Suspicion of ATTR (Primary Cutoff ≥ 8; Youden\'s J = 0.725)';
+        body.className = 'text-xs sm:text-sm text-orange-950/90 mt-1.5 leading-relaxed';
+        body.innerHTML = '<strong>Recommended Research Pathway:</strong> Refer for <strong>Nuclear Medicine (NM) Bone Scintigraphy</strong> (<sup>99m</sup>Tc-DPD, PYP, or HMDP) <strong>concurrently with monoclonal protein screening</strong> (serum/urine immunofixation &amp; serum free light chains) to exclude AL amyloidosis.';
+        metrics.className = 'mt-3 pt-3 border-t border-orange-200/90 grid grid-cols-2 gap-2 text-xs text-orange-950';
+        metrics.innerHTML = `
+          <div><span class="text-orange-800 font-medium">Sensitivity:</span> <strong>90.0%</strong> (73.5–97.9%)</div>
+          <div><span class="text-orange-800 font-medium">Specificity:</span> <strong>82.5%</strong> (74.8–88.7%)</div>
+          <div><span class="text-orange-800 font-medium">Cohort PPV:</span> <strong>55.1%</strong> (40.2–69.3%)</div>
+          <div><span class="text-orange-800 font-medium">Cohort NPV:</span> <strong>97.2%</strong> (92.0–99.4%)</div>
+        `;
+      } else {
+        bar.className = 'h-full bg-rose-600 transition-all duration-300';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-900';
+        pill.textContent = '≥ 10: High-Probability Tier';
+        box.className = 'mt-5 rounded-xl border-l-4 border-rose-600 bg-rose-50/90 p-4 transition-colors duration-200';
+        title.className = 'text-sm sm:text-base font-bold text-rose-950';
+        title.textContent = 'High-Probability Rule-In Tier (≥ 10 Points)';
+        body.className = 'text-xs sm:text-sm text-rose-950/90 mt-1.5 leading-relaxed';
+        body.innerHTML = '<strong>Expedited Confirmatory Workup:</strong> High specificity (<strong>97.6%</strong>) and PPV (<strong>88.0%</strong>) in the derivation cohort. Prioritize <sup>99m</sup>Tc-DPD/PYP/HMDP bone scintigraphy alongside serum/urine immunofixation and serum free light-chain testing.';
+        metrics.className = 'mt-3 pt-3 border-t border-rose-200/90 grid grid-cols-2 gap-2 text-xs text-rose-950';
+        metrics.innerHTML = `
+          <div><span class="text-rose-800 font-medium">Specificity (≥10):</span> <strong>97.6% (123/126)</strong></div>
+          <div><span class="text-rose-800 font-medium">Cohort PPV (≥10):</span> <strong>88.0% (22/25)</strong></div>
+          <div><span class="text-rose-800 font-medium">Sensitivity (≥10):</span> <strong>73.3% (22/30)</strong></div>
+          <div><span class="text-rose-800 font-medium">Cohort NPV (≥10):</span> <strong>93.9% (123/131)</strong></div>
+        `;
+      }
+    }
+
+    function resetAll() {
+      PARAMS.forEach(p => {
+        document.getElementById('chk_' + p.id).checked = false;
+      });
+      document.getElementById('num_age').value = '';
+      document.getElementById('num_rapals').value = '';
+      document.getElementById('num_ivs').value = '';
+      recalculate();
+    }
+
+    function applyPreset(type) {
+      resetAll();
+      if (type === 'low') {
+        // 4 points: Male (+2) + IVS >= 14 mm (+2)
+        document.getElementById('num_age').value = '64';
+        document.getElementById('chk_sex').checked = true;
+        document.getElementById('num_ivs').value = '14.5';
+        document.getElementById('chk_ivs').checked = true;
+        document.getElementById('num_rapals').value = '19.0';
+      } else if (type === 'borderline') {
+        // 7 points: Age >= 70 (+3) + Male (+2) + IVS >= 14 mm (+2)
+        document.getElementById('num_age').value = '74';
+        document.getElementById('chk_age').checked = true;
+        document.getElementById('chk_sex').checked = true;
+        document.getElementById('num_ivs').value = '15.0';
+        document.getElementById('chk_ivs').checked = true;
+        document.getElementById('num_rapals').value = '17.2';
+      } else if (type === 'high') {
+        // 11 points: Age >= 70 (+3) + Male (+2) + CTS (+2) + Apical Sparing (+2) + RA-PALS < 15% (+2)
+        document.getElementById('num_age').value = '79';
+        document.getElementById('chk_age').checked = true;
+        document.getElementById('chk_sex').checked = true;
+        document.getElementById('chk_cts').checked = true;
+        document.getElementById('chk_apical').checked = true;
+        document.getElementById('num_rapals').value = '10.8';
+        document.getElementById('chk_rapals').checked = true;
+      }
+      recalculate();
+    }
+
+    function setPrevalence(val) {
+      document.getElementById('prev-slider').value = val;
+      updatePrevalenceSim();
+    }
+
+    function updatePrevalenceSim() {
+      const prevPct = parseFloat(document.getElementById('prev-slider').value);
+      document.getElementById('prev-value').textContent = prevPct.toFixed(1) + '%';
+
+      const prev = prevPct / 100.0;
+      const sens = 0.90;        // 27/30 at >= 8 cutoff
+      const spec = 104 / 126;   // 82.5397% at >= 8 cutoff
+
+      const ppv = (sens * prev) / ((sens * prev) + ((1 - spec) * (1 - prev)));
+      const npv = (spec * (1 - prev)) / ((spec * (1 - prev)) + ((1 - sens) * prev));
+
+      document.getElementById('sim-ppv').textContent = (ppv * 100).toFixed(1) + '%';
+      document.getElementById('sim-npv').textContent = (npv * 100).toFixed(1) + '%';
+    }
+
+    function copySummary() {
+      let total = 0;
+      const activeItems = [];
+      PARAMS.forEach(p => {
+        if (document.getElementById('chk_' + p.id).checked) {
+          total += p.pts;
+          activeItems.push(`- ${p.label} (+${p.pts})`);
+        }
+      });
+
+      let tierText = '';
+      if (total <= 6) {
+        tierText = '0–6 Points: Low Suspicion (Cohort NPV <7: 100.0%; <8: 97.2%)';
+      } else if (total === 7) {
+        tierText = '7 Points: Borderline / Watchful Triage (Cohort NPV <8: 97.2%)';
+      } else if (total <= 9) {
+        tierText = '8–9 Points: Higher Suspicion (Primary Cutoff >=8; Sens 90.0%, Spec 82.5%, PPV 55.1%, NPV 97.2%) — Refer for NM Bone Scintigraphy + Monoclonal Protein Screen';
+      } else {
+        tierText = '>=10 Points: High-Probability Rule-In Tier (Cohort Spec 97.6%, PPV 88.0%) — Expedited NM Bone Scintigraphy + Monoclonal Protein Screen';
+      }
+
+      const summary = [
+        'ATTR Amyloidosis Bedside Triage Score (0–15 Scale) [RESEARCH PROTOTYPE — NOT FOR CLINICAL USE]',
+        `Total Score: ${total} / 15 points`,
+        `Risk Tier: ${tierText}`,
+        'Contributing Criteria:',
+        activeItems.length > 0 ? activeItems.join('\n') : '- None selected (0 points)'
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('copy-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+      } catch (err) {
+        // Fallback ignored in restricted environments
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Initialize on load
+    recalculate();
+    updatePrevalenceSim();
+  </script>
+</body>
+</html>
