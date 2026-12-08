@@ -83,10 +83,8 @@
           <!-- Vector fallback in case local PNG is not in the same directory -->
           <div id="gumed-svg-fallback" class="hidden inline-flex items-center gap-3 select-none" aria-label="Gdański Uniwersytet Medyczny">
             <svg class="h-14 sm:h-16 w-auto text-white shrink-0" viewBox="0 0 64 112" fill="currentColor" aria-hidden="true">
-              <!-- Serpent & Crown -->
               <path d="M32 6c-7.5 0-13 5.2-13 12.2 0 4.8 2.8 8.6 6.8 10.6l2.4-4.2c-2.6-1.3-4.2-3.6-4.2-6.4 0-4.2 3.4-7.2 8-7.2s8 3 8 7.2c0 2.3-1.1 4.2-2.9 5.5l-2.3-1.8-1.8 6.8 6.8-1.5-1.7-1.6c2.9-2.2 4.9-5.5 4.9-9.4C45 11.2 39.5 6 32 6z"/>
               <path d="M12 22l4.5 14h31L52 22l-9.5 7.5L32 19l-10.5 10.5L12 22z"/>
-              <!-- Staff & Two Crosses -->
               <rect x="29.5" y="34" width="5" height="66" rx="2"/>
               <path d="M20 44h24v6H20zM29 38h6v18h-6z"/>
               <path d="M20 66h24v6H20zM29 60h6v18h-6z"/>
@@ -104,7 +102,24 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- CENTERED README DRAWER TRIGGER BUTTON -->
+    <div class="flex justify-center">
+      <button
+        type="button"
+        id="open-readme-btn"
+        onclick="openReadmeDrawer()"
+        aria-controls="readme-drawer"
+        aria-expanded="false"
+        class="inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:px-8 sm:py-3.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 active:bg-rose-700 text-white text-sm sm:text-base font-extrabold tracking-wide shadow-md hover:shadow-lg transition cursor-pointer"
+      >
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span>README: HOW TO USE THIS TOOL</span>
+      </button>
+    </div>
 
     <!-- TWO-COLUMN CALCULATOR + DYNAMIC TRIAGE DASHBOARD -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
@@ -297,8 +312,7 @@
             <div class="h-3.5 w-full bg-slate-100 rounded-full overflow-hidden flex border border-slate-200 relative">
               <div id="score-bar" class="h-full bg-emerald-600 transition-all duration-300 rounded-l-full" style="width: 0%;"></div>
             </div>
-            <!-- ZONE MARKERS -->
-            <div class="grid grid-cols-15 text-[10px] font-semibold text-slate-500 mt-2 gap-1">
+            <div class="text-[10px] font-semibold text-slate-500 mt-2">
               <div class="flex justify-between items-center">
                 <span class="text-emerald-700">0–6 Low</span>
                 <span class="text-amber-700">7 Borderline</span>
@@ -323,7 +337,7 @@
 
           <!-- COPY DE-IDENTIFIED SUMMARY BUTTON -->
           <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
-            <button type="button" onclick="copySummary()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <button type="button" onclick="copySummary()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
@@ -494,6 +508,180 @@
     </div>
   </footer>
 
+  <!-- FLOATING RIGHT-HAND README SLIDE-OVER DRAWER -->
+  <div
+    id="readme-overlay"
+    class="fixed inset-0 z-50 hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="readme-drawer-title"
+  >
+    <!-- Backdrop -->
+    <div
+      id="readme-backdrop"
+      onclick="closeReadmeDrawer()"
+      class="fixed inset-0 bg-slate-950/55 backdrop-blur-[1px] opacity-0 transition-opacity duration-300"
+    ></div>
+
+    <!-- Right-Hand Sliding Panel -->
+    <aside
+      id="readme-drawer"
+      class="fixed inset-y-0 right-0 w-full max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+    >
+      <!-- Drawer Header -->
+      <div class="px-5 sm:px-6 py-4 bg-navy-900 text-white flex items-center justify-between gap-4 shrink-0 border-b border-navy-800">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold uppercase tracking-wider">README.md</span>
+            <span id="readme-source-badge" class="text-[11px] text-teal-300 font-medium truncate">Documentation &amp; Guide</span>
+          </div>
+          <h2 id="readme-drawer-title" class="text-base sm:text-lg font-extrabold tracking-tight mt-1 truncate">
+            0–15 Bedside ATTR Amyloidosis Triage Score
+          </h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeReadmeDrawer()"
+          aria-label="Close README panel"
+          class="p-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-white transition shrink-0 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable README Content -->
+      <div id="readme-content" class="flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-6 text-sm text-slate-700 leading-relaxed">
+        <!-- Caution Disclaimer Callout -->
+        <div class="rounded-xl border-l-4 border-rose-600 bg-rose-50 p-4 text-rose-950 space-y-2">
+          <div class="flex items-center gap-2 font-extrabold text-xs sm:text-sm uppercase tracking-wide text-rose-800">
+            <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <span>Research Prototype — For Educational &amp; Research Use Only (Not for Clinical Use)</span>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed">
+            This interactive web application is an early-stage academic research prototype intended solely for demonstration, education, and methodological exploration. It has <strong>not</strong> been approved as a medical device or clinical decision support tool and must <strong>not</strong> be used to diagnose, treat, screen, or make clinical management decisions for real patients.
+          </p>
+          <p class="text-xs sm:text-sm leading-relaxed font-semibold text-rose-900">
+            Do not enter confidential, sensitive, or identifiable information. Do not input patient names, dates of birth, PESEL/medical record numbers, hospital IDs, or any protected/confidential data into this tool. Use only hypothetical or fully de-identified research test values.
+          </p>
+        </div>
+
+        <!-- Overview -->
+        <div>
+          <p class="text-slate-600">
+            An interactive single-page web prototype implementing a <strong>0–15 integer bedside triage score</strong> for transthyretin amyloid cardiomyopathy (ATTR-CM) research exploration, developed in connection with work at the Medical University of Gdańsk (<em>Gdański Uniwersytet Medyczny</em>).
+          </p>
+        </div>
+
+        <!-- How To Use -->
+        <section class="space-y-3">
+          <h3 class="text-base font-extrabold text-navy-900 border-b border-slate-200 pb-1.5">How To Use</h3>
+          <ol class="list-decimal pl-5 space-y-2.5 text-slate-700">
+            <li>
+              <strong>Open the App:</strong> Open <code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs font-mono text-slate-800">index.html</code> in a modern web browser, or visit the published GitHub Pages link if hosting is enabled.
+            </li>
+            <li>
+              <strong>Enter Clinical &amp; Echocardiographic Parameters:</strong> Toggle the eight model features directly or enter raw measurements where supported so the tool can evaluate thresholds automatically:
+              <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Age ≥ 70 years:</strong> <span class="font-bold text-navy-900">+3 points</span></li>
+                <li><strong>Male sex:</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Carpal tunnel syndrome:</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Apical sparing strain pattern:</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Interatrial septal (IAS) thickening:</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Reduced RA reservoir strain (RA-PALS &lt; 15%):</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Interventricular septal thickness (IVS) ≥ 14 mm:</strong> <span class="font-bold text-navy-900">+2 points</span></li>
+                <li><strong>Low QRS voltage:</strong> <span class="font-bold text-navy-900">+1 point</span></li>
+              </ul>
+            </li>
+            <li>
+              <strong>Review Score Zones &amp; Triage Guidance:</strong>
+              <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
+                <li><strong class="text-emerald-800">0–6 points:</strong> Low-suspicion / rule-out zone in the reference cohort.</li>
+                <li><strong class="text-amber-800">7 points:</strong> Borderline / watchful zone where clinical context and borderline/imputed inputs warrant care.</li>
+                <li><strong class="text-orange-800">≥ 8 points:</strong> Higher-suspicion zone (Youden's <em>J</em> optimal cutoff) associated with referral toward nuclear medicine bone scintigraphy (<sup>99m</sup>Tc-DPD/PYP/HMDP) alongside monoclonal protein evaluation in research workflows.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Explore Prevalence &amp; Summary Tools:</strong> Use the prevalence slider on the right to see how Positive Predictive Value (PPV) and Negative Predictive Value (NPV) shift across hypothetical baseline ATTR prevalences, or copy a de-identified summary snippet for notes/discussion.
+            </li>
+          </ol>
+        </section>
+
+        <!-- Statistical Validation -->
+        <section class="space-y-3">
+          <h3 class="text-base font-extrabold text-navy-900 border-b border-slate-200 pb-1.5">Statistical Validation</h3>
+          <p>
+            The point weights and threshold framing come from a retrospective research cohort of <strong>156 patients</strong> (30 ATTR-positive, 19.2%; 126 non-ATTR, 80.8%):
+          </p>
+          <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm">
+            <li>
+              <strong>Model Selection &amp; Internal Validation:</strong> Eight clinical and echocardiographic features were selected and converted into an integer point scale (0–15) informed by regularized logistic regression with 5-fold cross-validation. Internal discrimination was evaluated using 50-split repeated stratified cross-validation and 500-resample bootstrap optimism correction (both yielding <strong>ROC-AUC ~0.944</strong> for the bedside score, compared with <strong>0.943</strong> overall).
+            </li>
+            <li>
+              <strong>Primary Cutoff Performance (≥ 8 points):</strong>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">ROC-AUC</div>
+                  <div class="font-bold text-slate-900">0.943 <span class="font-normal text-xs text-slate-500">(95% CI: 0.895–0.978)</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">Youden's J</div>
+                  <div class="font-bold text-slate-900">0.725 <span class="font-normal text-xs text-slate-500">(95% CI: 0.584–0.841)</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">Sensitivity (27/30)</div>
+                  <div class="font-bold text-slate-900">90.0% <span class="font-normal text-xs text-slate-500">(Exact: 73.5%–97.9%)</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">Specificity (104/126)</div>
+                  <div class="font-bold text-slate-900">82.5% <span class="font-normal text-xs text-slate-500">(Exact: 74.8%–88.7%)</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">PPV (27/49)</div>
+                  <div class="font-bold text-slate-900">55.1% <span class="font-normal text-xs text-slate-500">(Exact: 40.2%–69.3%)</span></div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500 uppercase">NPV (104/107)</div>
+                  <div class="font-bold text-teal-800">97.2% <span class="font-normal text-xs text-slate-500">(Exact: 92.0%–99.4%)</span></div>
+                </div>
+              </div>
+            </li>
+            <li>
+              <strong>Key Limitations:</strong> Moderate sample size (<em>n</em> = 30 ATTR events) produces wide confidence intervals on sensitivity and PPV, PPV depends heavily on baseline population prevalence, and <strong>prospective external validation</strong> in independent cardiology cohorts is required before any clinical adoption can even be considered.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Project Structure & Privacy -->
+        <section class="space-y-3">
+          <h3 class="text-base font-extrabold text-navy-900 border-b border-slate-200 pb-1.5">Project Structure, Privacy &amp; Roadmap</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+            <li><code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-slate-800">index.html</code> — Self-contained interactive prototype interface and scoring logic.</li>
+            <li><code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-slate-800">PL_chromatyczny_negatyw_RGB.png</code> — Medical University of Gdańsk logo asset displayed in the header.</li>
+            <li><code class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-slate-800">README.md</code> — Project overview, usage instructions, validation summary, and disclaimers.</li>
+            <li><strong>Privacy:</strong> All calculations run locally in the user's browser with no backend server or telemetry collection—still, never enter confidential or identifiable data.</li>
+            <li><strong>Future Work:</strong> External multi-center validation, calibration assessment, and refinement of borderline/high-specificity tiers.</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <span class="text-xs text-slate-500">Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[11px]">Esc</kbd> or click outside to close</span>
+        <button
+          type="button"
+          onclick="closeReadmeDrawer()"
+          class="px-4 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Close README
+        </button>
+      </div>
+    </aside>
+  </div>
+
   <script>
     // Parameter definitions with locked integer weights
     const PARAMS = [
@@ -652,14 +840,12 @@
     function applyPreset(type) {
       resetAll();
       if (type === 'low') {
-        // 4 points: Male (+2) + IVS >= 14 mm (+2)
         document.getElementById('num_age').value = '64';
         document.getElementById('chk_sex').checked = true;
         document.getElementById('num_ivs').value = '14.5';
         document.getElementById('chk_ivs').checked = true;
         document.getElementById('num_rapals').value = '19.0';
       } else if (type === 'borderline') {
-        // 7 points: Age >= 70 (+3) + Male (+2) + IVS >= 14 mm (+2)
         document.getElementById('num_age').value = '74';
         document.getElementById('chk_age').checked = true;
         document.getElementById('chk_sex').checked = true;
@@ -667,7 +853,6 @@
         document.getElementById('chk_ivs').checked = true;
         document.getElementById('num_rapals').value = '17.2';
       } else if (type === 'high') {
-        // 11 points: Age >= 70 (+3) + Male (+2) + CTS (+2) + Apical Sparing (+2) + RA-PALS < 15% (+2)
         document.getElementById('num_age').value = '79';
         document.getElementById('chk_age').checked = true;
         document.getElementById('chk_sex').checked = true;
@@ -689,8 +874,8 @@
       document.getElementById('prev-value').textContent = prevPct.toFixed(1) + '%';
 
       const prev = prevPct / 100.0;
-      const sens = 0.90;        // 27/30 at >= 8 cutoff
-      const spec = 104 / 126;   // 82.5397% at >= 8 cutoff
+      const sens = 0.90;
+      const spec = 104 / 126;
 
       const ppv = (sens * prev) / ((sens * prev) + ((1 - spec) * (1 - prev)));
       const npv = (spec * (1 - prev)) / ((spec * (1 - prev)) + ((1 - sens) * prev));
@@ -744,6 +929,136 @@
       }
       document.body.removeChild(textarea);
     }
+
+    // ==========================================
+    // FLOATING README SLIDE-OVER DRAWER LOGIC
+    // ==========================================
+    let readmeLoadedFromFile = false;
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderBasicMarkdown(md) {
+      const lines = md.split(/\r?\n/);
+      let html = '';
+      let inList = false;
+      let inQuote = false;
+
+      const formatInline = (text) => {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 text-xs font-mono text-slate-800">$1</code>');
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        return s;
+      };
+
+      for (let rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || line === '---') {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (inQuote) { html += '</div>'; inQuote = false; }
+          continue;
+        }
+        if (line.startsWith('>')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          const qText = line.replace(/^>\s?/, '');
+          if (qText === '[!CAUTION]') continue;
+          if (!inQuote) {
+            html += '<div class="rounded-xl border-l-4 border-rose-600 bg-rose-50 p-4 text-rose-950 space-y-2 text-xs sm:text-sm">';
+            inQuote = true;
+          }
+          html += `<p>${formatInline(qText)}</p>`;
+          continue;
+        }
+        if (inQuote) { html += '</div>'; inQuote = false; }
+
+        if (line.startsWith('# ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h2 class="text-lg font-extrabold text-navy-900">${formatInline(line.slice(2))}</h2>`;
+        } else if (line.startsWith('## ')) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<h3 class="text-base font-extrabold text-navy-900 border-b border-slate-200 pb-1.5 pt-2">${formatInline(line.slice(3))}</h3>`;
+        } else if (/^[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+          if (!inList) {
+            html += '<ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">';
+            inList = true;
+          }
+          const itemText = line.replace(/^([-*]|\d+\.)\s+/, '');
+          html += `<li>${formatInline(itemText)}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += `<p class="text-slate-700">${formatInline(line)}</p>`;
+        }
+      }
+      if (inList) html += '</ul>';
+      if (inQuote) html += '</div>';
+      return html;
+    }
+
+    async function tryFetchReadmeMarkdown() {
+      if (readmeLoadedFromFile) return;
+      if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+      try {
+        const res = await fetch('README.md', { cache: 'no-cache' });
+        if (res.ok) {
+          const text = await res.text();
+          if (text && text.trim().length > 40) {
+            document.getElementById('readme-content').innerHTML = renderBasicMarkdown(text);
+            document.getElementById('readme-source-badge').textContent = 'Loaded live from README.md';
+            readmeLoadedFromFile = true;
+          }
+        }
+      } catch (err) {
+        // Keep built-in rich HTML README fallback seamlessly
+      }
+    }
+
+    function openReadmeDrawer() {
+      const overlay = document.getElementById('readme-overlay');
+      const backdrop = document.getElementById('readme-backdrop');
+      const drawer = document.getElementById('readme-drawer');
+      const btn = document.getElementById('open-readme-btn');
+
+      overlay.classList.remove('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('overflow-hidden');
+
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+
+      tryFetchReadmeMarkdown();
+    }
+
+    function closeReadmeDrawer() {
+      const overlay = document.getElementById('readme-overlay');
+      const backdrop = document.getElementById('readme-backdrop');
+      const drawer = document.getElementById('readme-drawer');
+      const btn = document.getElementById('open-readme-btn');
+
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('overflow-hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 300);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const overlay = document.getElementById('readme-overlay');
+        if (overlay && !overlay.classList.contains('hidden')) {
+          closeReadmeDrawer();
+        }
+      }
+    });
 
     // Initialize on load
     recalculate();
